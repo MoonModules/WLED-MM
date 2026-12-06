@@ -797,7 +797,16 @@ BusHub75Matrix::BusHub75Matrix(BusConfig &bc) : Bus(bc.type, bc.start, bc.autoWh
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3) && defined(BOARD_HAS_PSRAM)// ESP32-S3 with PSRAM
 
-  #if defined(MOONHUB_S3_PINOUT)
+  #if defined(SEENGREAT_V2_S3_PINOUT)  // checked first: wins over a MOONHUB_S3_PINOUT inherited from a parent env
+  // Seengreat "RGB Matrix Adapter Board (E)" V2.x for ESP32-S3-DevKitC-1 - https://seengreat.com/wiki/186
+  // same pinout as upstream WLED 16 (SEENGREAT_V2_S3_PINOUT); no GPIO 26-37, so octal PSRAM (N16R8) is safe
+  USER_PRINTLN("MatrixPanel_I2S_DMA - S3 devKit-C with PSRAM, SEENGREAT_V2 pinout");
+  mxconfig.gpio = { 18, 8, 17,         // R1_PIN, G1_PIN, B1_PIN,
+                    16, 1, 15,         // R2_PIN, G2_PIN, B2_PIN,
+                    7, 48, 6, 47, 2,   //  A_PIN,  B_PIN,  C_PIN,  D_PIN,  E_PIN,
+                    21, 4, 5 };        // LAT_PIN, OE_PIN, CLK_PIN
+
+  #elif defined(MOONHUB_S3_PINOUT)
   USER_PRINTLN("MatrixPanel_I2S_DMA - T7 S3 with PSRAM, MOONHUB pinout");
 
   // HUB75_I2S_CFG::i2s_pins _pins={R1_PIN, G1_PIN, B1_PIN, R2_PIN, G2_PIN, B2_PIN, A_PIN, B_PIN, C_PIN, D_PIN, E_PIN, LAT_PIN, OE_PIN, CLK_PIN};
