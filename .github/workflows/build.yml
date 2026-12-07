@@ -74,10 +74,24 @@ jobs:
       run: pio run -e ${{ matrix.environment }}
     - name: Rename Bin
       run: mv -v .pio/build/${{ matrix.environment }}/firmware.bin firmware-${{ matrix.environment }}.bin
+    - name: Factory bin
+      # image complete (bootloader + partitions + boot_app0 + appli) a flasher en 0x0
+      if: contains(matrix.environment, 's3') || contains(matrix.environment, 'S3')
+      run: |
+        set -e
+        pip install esptool==4.8.1
+        B=.pio/build/${{ matrix.environment }}
+        BOOTAPP0=$(find ~/.platformio/packages -name boot_app0.bin | head -n 1)
+        test -n "$BOOTAPP0" || { echo "boot_app0.bin introuvable"; exit 1; }
+        echo "boot_app0 : $BOOTAPP0"
+        python -m esptool --chip esp32s3 merge_bin -o firmware-${{ matrix.environment }}-factory.bin \
+          --flash_mode keep --flash_freq keep --flash_size keep \
+          0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOTAPP0" 0x10000 firmware-${{ matrix.environment }}.bin
+        ls -l firmware-${{ matrix.environment }}*.bin
     - uses: actions/upload-artifact@v4
       with:
         name: firmware-${{ matrix.environment }}
-        path: firmware-${{ matrix.environment }}.bin
+        path: firmware-${{ matrix.environment }}*.bin
     - uses: actions/upload-artifact@v4
       if: startsWith(github.ref, 'refs/tags/')
       with:
