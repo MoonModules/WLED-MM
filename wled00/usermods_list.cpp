@@ -11,6 +11,12 @@
  */
 //#include "../usermods/EXAMPLE_v2/usermod_v2_example.h"
 
+// Fluxie specific 
+
+#ifdef USERMOD_FLUXIE
+#include "../usermods/Fluxie/usermod_fluxie.h"
+#endif
+
 #ifdef USERMOD_BATTERY
 #include "../usermods/Battery/usermod_v2_Battery.h"
 #endif
@@ -55,6 +61,12 @@
 
 #ifdef USERMOD_FOUR_LINE_DISPLAY
   #include "../usermods/usermod_v2_four_line_display_ALT/usermod_v2_four_line_display_ALT.h"
+#endif
+
+// Also fluxie specific 
+
+#ifdef USERMOD_ROTARYENCODER_FLUXIE
+#include "../usermods/usermod_v2_rotary_encoder_fluxiemod/usermod_v2_rotary_encoder_fluxiemod.h"
 #endif
 
 #ifdef USERMOD_ROTARY_ENCODER_UI
@@ -215,6 +227,12 @@ void registerUsermods()
    * \/ \/ \/
    */
   //usermods.add(new MyExampleUsermod());
+
+/* My stuff */
+#ifdef USERMOD_FLUXIE
+  usermods.add(new FluxieUsermod());
+#endif
+
 #ifdef USERMOD_BATTERY
   usermods.add(new UsermodBattery("Battery", false));  // WLEDMM
 #endif
@@ -253,6 +271,11 @@ void registerUsermods()
 
   #ifdef USERMOD_FOUR_LINE_DISPLAY
   usermods.add(new FourLineDisplayUsermod());
+#endif
+
+// Fluxie variant of rotary encoder ui
+#ifdef USERMOD_ROTARYENCODER_FLUXIE
+  usermods.add(new RotaryEncoderFluxieUsermod());
 #endif
 
 #ifdef USERMOD_ROTARY_ENCODER_UI
